@@ -4,7 +4,9 @@ For adding simple features, custom commands can be added from within your Discor
 
 ## Table of Contents
 - [Introduction](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#introduction)
+- Managing Custom Commands
 - [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
+- The Custom Command Execution Process
 
 ### Introduction
 TitanBot allows users to add their own commands to expand the features available. Custom commands 
@@ -18,6 +20,13 @@ plenty of options at hand. Full support for EMCAScript 5.1 exists, with the exce
 
 *The library responsible for handling JS code and returning results to TitanBot is Osmium (my 
 own library).*
+
+Setting embed features like the title, description, image, etc., can be done by utilizing the 
+`TBOsmiumLib` library. Osmium automatically injects this module into the top of all scripts, 
+allowing it to always be accessed without manually importing it. Documentation for `TBOsmiumLib` 
+can be found here (TODO: Docs page hyperlink, once it's up).
+
+Custom commands also support aliases and can accept arguments, like standard commands.
 
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
