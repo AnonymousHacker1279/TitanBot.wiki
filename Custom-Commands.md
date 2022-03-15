@@ -6,7 +6,7 @@ For adding simple features, custom commands can be added from within your Discor
 - [Introduction](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#introduction)
 - [Managing Custom Commands](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#managing-custom-commands)
 - [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
-- The Custom Command Execution Process
+- [The Custom Command Execution Process](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#the-custom-command-execution-process)
 
 ### Introduction
 TitanBot allows users to add their own commands to expand the features available. Custom commands 
@@ -130,3 +130,16 @@ Although a full code scan only occurs once, the command data will only change in
 
 Therefore, you should take caution when editing the command data manually, especially if another party is 
 modifying the code.
+
+### The Custom Command Execution Process
+The process for executing custom commands is quite a long one. So, let's start at the very beginning.
+
+First, we need to add a command.
+
+A user requests to add a command via `$addCommand`. Before any files are opened or code is executed, TitanBot 
+generates a `SHA-256` hash that represents the code. The original code and its hash are sent to a handler 
+that makes VirusTotal API requests. Once a result is received from VT, there are two possible execution paths: 
+- The code is considered malicious. No code is saved or executed, and an error is returned to the user.
+- The code is considered safe. It then saved to disk and the alias is inserted into the alias database.
+
+[to be continued]
