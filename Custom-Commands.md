@@ -4,7 +4,7 @@ For adding simple features, custom commands can be added from within your Discor
 
 ## Table of Contents
 - [Introduction](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#introduction)
-- Managing Custom Commands
+- [Managing Custom Commands](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#managing-custom-commands)
 - [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
 - The Custom Command Execution Process
 
@@ -28,9 +28,34 @@ can be found here (TODO: Docs page hyperlink, once it's up).
 
 Custom commands also support aliases and can accept arguments, like standard commands.
 
+### Managing Custom Commands
+#### Adding Commands
+Adding a custom command is simple. Run the `$addCommand` (`$ac`) command inside your server. It 
+requires three arguments. Make sure you surround these in quotes!
+
+The syntax is as follows: `$addCommand "command_name" "command_alias" "javascript_code"`.
+
+It is important to properly escape any quotes used inside the `javascript_code` parameter. Otherwise, 
+Discord may see it as the end of that argument and improperly handle the command (resulting in an 
+argument error).
+
+Once a command is added (and security checks pass, see 
+[Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)), it can 
+be executed by running `$command_name` or `$command_alias`.
+
+#### Removing Commands
+*Note: This does NOT apply to standard commands which are included in TitanBot. Standard commands 
+cannot be removed, but can be disabled via modules.*
+
+Removing commands is as simple as adding them. Simply run `$removeCommand` (`$rc`). It only requires 
+one argument -- the name of the command to be removed. **Do not pass the alias of the command, pass 
+the full name.**
+
+For example, to remove a command of `$testCommand`, you would run `$removeCommand "testCommand"`.
+
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
-execution of custom commands will be entirely safe. Adding custom commands requires "Wizard" access,
+execution of custom commands will be entirely safe. Managing custom commands requires "Wizard" access,
 so only moderators have the ability to create them (anyone can execute). If you do not trust
 your "Wizards" to not attempt in uploading malware, disable the module.
 
