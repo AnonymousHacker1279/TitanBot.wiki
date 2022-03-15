@@ -1,9 +1,23 @@
 # Custom Commands
 
 For adding simple features, custom commands can be added from within your Discord server. 
-These are written in JavaScript. TitanBot uses the `js2py` library for converting JS into
-Python. This generated Python code is executed, and the result is returned for TitanBot to
-use.
+
+## Table of Contents
+- [Introduction](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#introduction)
+- [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
+
+### Introduction
+TitanBot allows users to add their own commands to expand the features available. Custom commands 
+are written in JavaScript, meaning the addition of custom commands is reserved to advanced users. 
+
+Most JavaScript language features can be used, along with some native Python extensions. This 
+allows a wide range of customizability. I do say "most" JS features, because there are a few 
+limitations (see [js2py](https://github.com/PiotrDabkowski/Js2Py)). Regardless, there are still 
+plenty of options at hand. Full support for EMCAScript 5.1 exists, with the exception of the 
+`with` statement and calling functions with more than 255 arguments (a limitation of js2py and Python).
+
+*The library responsible for handling JS code and returning results to TitanBot is Osmium (my 
+own library).*
 
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
@@ -18,11 +32,10 @@ TitanBot (and its helper library, Osmium) currently employ two security methods 
 preventing the execution of unsafe code.
 
 #### Import Banning
-`js2py` allows the importing of Python modules into JavaScript. The backend library for handling JS code
-for TitanBot, Osmium, will scan for any usages of `pyimport <module>`. If a module is found that is not
-in the whitelist, an exception is thrown, and an error is returned. The whitelist can be configured by 
-adding a new entry to `Framework/Osmium/data/lists/import_whitelist.txt`. By default, the following 
-packages are whitelisted:
+`js2py` allows the importing of Python modules into JavaScript. Osmium will scan for any usages of 
+`pyimport <module>`. If a module is found that is not in the whitelist, an exception is thrown, and 
+an error is returned. The whitelist can be configured by adding a new entry to 
+`Framework/Osmium/data/lists/import_whitelist.txt`. By default, the following packages are whitelisted:
 - `requests`
 - `json`
 - `datetime`
