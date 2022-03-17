@@ -37,7 +37,8 @@ The syntax is as follows: `$addCommand "command_name" "command_alias" "javascrip
 
 It is important to properly escape any quotes used inside the `javascript_code` parameter. Otherwise, 
 Discord may see it as the end of that argument and improperly handle the command (resulting in an 
-argument error).
+argument error). Alternatively, you can upload a file with your message containing the code and omit 
+the `javascript_code` parameter. This is especially useful when approaching the message character limit. 
 
 Once a command is added (and security checks pass, see 
 [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)), it can 
@@ -56,13 +57,14 @@ For example, to remove a command of `$testCommand`, you would run `$removeComman
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
 execution of custom commands will be entirely safe. Managing custom commands requires "Wizard" access,
-so only moderators have the ability to create them (anyone can execute). If you do not trust
-your "Wizards" to not attempt in uploading malware, disable the module.
+so only moderators have the ability to create them (anyone can execute, unless they are explicitly banned 
+via the "revoke command access" or "revoke module access" command). If you do not trust your "Wizards" to 
+not attempt in uploading malware, disable the module.
 
 It is also important to understand that **none of the libraries in the custom command pipeline provide 
 a sandbox**. The output of `js2py` is executed natively. 
 
-TitanBot (and its helper library, Osmium) currently employ two security methods for vetting code and 
+TitanBot (and its helper library, Osmium) currently employ three security methods for vetting code and 
 preventing the execution of unsafe code.
 
 #### Import Banning
@@ -77,8 +79,46 @@ an error is returned. The whitelist can be configured by adding a new entry to
 
 *Of course, you can remove any defaults if you wish.*
 
+Attempting to execute code with a non-whitelisted import will return an error similar to the following:
+```text
+Failed to Execute Custom Command
+An error occurred while executing the custom command.
+OSMIUM_ERROR: Illegal import detected. Offending import: os
+```
+
 Import banning is built into Osmium. Before a block of code is converted to JS, it will be scanned for
 illegal imports. That means import scanning will **always** happen before a command is executed.
+
+#### Execution Watchdog
+Osmium creates a new process for executing code. This is done via the `multiprocessing` module. Once the 
+process is launched, it is immediately requested to "join" the main thread again. A timeout period is set 
+on this request. Once the timeout period expires, if the code is still running, it is terminated and an 
+error is returned to the user stating the execution took too long.
+
+The timeout period can be configured via the `CUSTOM_COMMANDS_MAX_EXECUTION_TIME` key in your `.env` file. 
+The timeout is measured in seconds. If you want to enforce small and quick commands, set a maximum execution 
+time of around 10-15 seconds. Larger commands may require more time.
+
+Generally, you should set a small time when possible. A lower time limits the potential of code running that 
+is designed to hang the process. For example, the following code would not likely be determined to be malicious. 
+But, it is designed to run for a significant period of time with no output. 
+```javascript
+var number;
+for (var i = 0; i < 50000000; i++) {
+  number = i;
+}
+```
+
+With a sane timeout value set to around 15 seconds, Osmium would terminate the process and return an error. 
+Such an error would appear like so:
+```text
+Failed to Execute Custom Command
+An error occurred while executing the custom command.
+OSMIUM_ERROR: Watchdog terminated execution because it took too much time. The maximum execution time is 15 seconds.
+```
+
+Like import banning, the watchdog will **always** activate. Import banning runs *before* a command is executed. 
+The execution watchdog runs *alongside* a command being executed.
 
 #### VirusTotal Code Scanning
 TitanBot scans all custom commands for malware using [VirusTotal](https://virustotal.com). **If any AV 
@@ -96,19 +136,8 @@ depending on the complexity of the code.** As mentioned above, a message *will* 
 that a scan is taking place and that the command is unavailable at the time.
 
 In the event that submitted code is deemed infected, TitanBot will refuse to save the command and will return 
-an error message along the lines of this:
-```text
-Refusing to Add Custom Command: Malware Detected
-A malware scan via VirusTotal determined the submitted code to be malicious.
-Malware Name: <VT provided malware name>
-SHA-256 Hash: <code SHA-256 hash>
-
-The scan result can be found below:
-https://www.virustotal.com/gui/file/<code SHA-256 hash>
-Think something is wrong? Please contact an administrator.
-```
-An example response can be found below. This was generated using a JS sample from 
-[here.](https://github.com/HynekPetrak/javascript-malware-collection)
+an error message. The example below was generated using a JS sample from 
+[here](https://github.com/HynekPetrak/javascript-malware-collection).
 ```text
 Refusing to Add Custom Command: Malware Detected
 A malware scan via VirusTotal determined the submitted code to be malicious.
