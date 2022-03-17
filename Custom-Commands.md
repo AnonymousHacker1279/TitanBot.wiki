@@ -33,7 +33,10 @@ Custom commands also support aliases and can accept arguments, like standard com
 Adding a custom command is simple. Run the `$addCommand` (`$ac`) command inside your server. It 
 requires three arguments. Make sure you surround these in quotes!
 
-The syntax is as follows: `$addCommand "command_name" "command_alias" "javascript_code"`.
+The syntax is as follows: `$addCommand "command_name" "command_alias" "wizard_only" "javascript_code"`.
+
+Wizard-only specifies commands that can only be executed by users with moderator access to the bot. 
+It should be specified as a boolean: `True` or `False`.
 
 It is important to properly escape any quotes used inside the `javascript_code` parameter. Otherwise, 
 Discord may see it as the end of that argument and improperly handle the command (resulting in an 
