@@ -171,4 +171,67 @@ that makes VirusTotal API requests. Once a result is received from VT, there are
 - The code is considered malicious. No code is saved or executed, and an error is returned to the user.
 - The code is considered safe. It then saved to disk and the alias is inserted into the alias database.
 
-[to be continued]
+If the latter execution path was taken, then we now have a custom command ready to execute. Now let's run it.
+
+Technically, our command is not registered and is unknown to TitanBot. So our first step is to wait and listen 
+to the "Command Not Found" event. In this event, TitanBot checks for a file existing by the command name used. 
+If it doesn't exist, it checks the metadata file for aliases. Now we have two execution paths again:
+- A command file was found by name or alias.
+- No commands were found.
+
+If no commands were found, TitanBot returns the regular "Command Not Found" error to the user. If a command was 
+found, user permissions are checked to see if the user is allowed to execute the command. This opens another two 
+execution paths: 
+- Insufficient permissions exist for the user.
+- Sufficient permissions exist for the user.
+
+In the case of insufficient permissions existing, the standard error message is sent:
+```text
+Cannot use this command
+You do not have access to use this command.
+```
+
+Otherwise, TitanBot sends the contents to a handler known as `OsmiumInterconnect`. The interconnect passes the code to 
+Osmium and waits for a response. 
+
+Osmium will start by scanning imports. Any line containing `pyimport <module>` is checked against a whitelist of 
+allowed modules. If a module is *not* in the whitelist, an error is returned and the code will not execute. When 
+all of the imports are scanned, and all are safe, Osmium moves to the injection stage. 
+
+The injection stage is simple. Osmium prepends a few lines to the beginning of the code. The injected lines look 
+like this:
+```javascript
+pyimport TBOsmiumLib;
+TBOsmiumLib.__purge_embed_dict__();
+TBOsmiumLib.__purge_arguments_dict__();
+TBOsmiumLib.PASSED_ARGUMENTS = <passed arguments>
+```
+This makes `TBOsmiumLib` accessible in every script without having to manually import it. Additionally, it wipes 
+the internal dictionaries. This is a cleanup from previous commands. Then, it saves the arguments that were passed 
+by the user.
+
+Osmium also appends a line to the end of the code.
+```javascript
+var __OSMIUM_INTERNAL_RETURN__ = TBOsmiumLib.EMBED_FEATURES;
+```
+By itself, it does nothing. However, it will cause `js2py` to return the embed dictionary, which is used to generate 
+the embed.
+
+After the injection process, Osmium prepares to execute the code. It uses `multiprocessing` to launch a new process.
+The new process begins executing the code via `js2py.eval_js()`. Meanwhile, Osmium begins timing the process. Now, 
+three execution paths open:
+- Too much time passes and Osmium terminates the thread (See: 
+[Execution Watchdog](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#execution-watchdog)).
+- The code encounters an error (invalid syntax, etc.).
+- The code executes successfully.
+
+If the code encountered an error, it is returned to the user. For example:
+```text
+OSMIUM_ERROR: Failed to execute code. Reason:
+SyntaxError: Line 6: Unexpected identifier
+```
+*Do note, that the line numbers may not correspond exactly with the code you entered. Remember that extra four lines are 
+injected into the beginning of your code.*
+
+If it executes successfully, the result is returned to the interconnect. From there, an embed is generated using the result 
+dictionary. The generated embed is finally returned to TitanBot, where it is sent.
