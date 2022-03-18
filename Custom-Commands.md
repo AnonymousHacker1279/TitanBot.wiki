@@ -6,6 +6,7 @@ For adding simple features, custom commands can be added from within your Discor
 - [Introduction](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#introduction)
 - [Managing Custom Commands](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#managing-custom-commands)
 - [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
+- [Performance](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#performance)
 - [The Custom Command Execution Process](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#the-custom-command-execution-process)
 
 ### Introduction
@@ -175,6 +176,22 @@ Although a full code scan only occurs once, the command data will only change in
 
 Therefore, you should take caution when editing the command data manually, especially if another party is 
 modifying the code.
+
+### Performance
+Custom commands are significantly slower than standard commands. The process is quite complex for executing 
+them. TitanBot only has one built-in method for improving performance: code minimization. This reduces the 
+size and makes it faster to parse. There are other ways to improve the performance of your commands though. 
+Generally, this is what you should be doing for any code you run.
+- Keep it short and simple. Obviously, the more code you have to run, the longer it takes to execute. So, if 
+possible, you shouldn't write long commands.
+- Avoid lots of comparisons and minimize loops. `if`'s and `else`'s take time, and loops extend execution time.
+- Minimize external requests. Talking to external APIs can take a while. When a request is made, the execution 
+halts until a response is received. So, the less of these you have, the faster it runs.
+- Caching. If you need to reference a value multiple times, store it in a variable. A good example is repetitively 
+calling getter functions. Get the value once and put it in a variable.
+- Avoid lots of math. Math takes time to execute, and where possible you should simplify expressions.
+
+There's definitely a lot more to this. Code optimization is a wide topic and I couldn't explain it all here.
 
 ### The Custom Command Execution Process
 The process for executing custom commands is quite a long one. So, let's start at the very beginning.
