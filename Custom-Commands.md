@@ -33,10 +33,14 @@ Custom commands also support aliases and can accept arguments, like standard com
 Adding a custom command is simple. Run the `$addCommand` (`$ac`) command inside your server. It 
 requires three arguments. Make sure you surround these in quotes!
 
-The syntax is as follows: `$addCommand "command_name" "command_alias" "wizard_only" "javascript_code"`.
+The syntax is as follows: `$addCommand "command_name" "command_alias" "wizard_only" "javascript_code" 
+"description"`.
 
 Wizard-only specifies commands that can only be executed by users with moderator access to the bot. 
 It should be specified as a boolean: `True` or `False`.
+
+The description parameter is self-explanatory. When bringing up command information, this is returned 
+to the user.
 
 It is important to properly escape any quotes used inside the `javascript_code` parameter. Otherwise, 
 Discord may see it as the end of that argument and improperly handle the command (resulting in an 
@@ -56,6 +60,15 @@ one argument -- the name of the command to be removed. **Do not pass the alias o
 the full name.**
 
 For example, to remove a command of `$testCommand`, you would run `$removeCommand "testCommand"`.
+
+#### Getting Command Information
+When commands are added, there are some bits of metadata stored alongside the code. Along with the 
+description, the date, author, and code size are gathered. To see this information, simply run 
+`$commandInfo` (`$ci`). The only argument required is the command name. **Do not pass the alias of 
+the command, pass the full name.**
+
+An embed will be generated containing the command name, description, alias, date added, a mention of 
+the author, and the code size in bytes.
 
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
@@ -172,9 +185,15 @@ A user requests to add a command via `$addCommand`. Before any files are opened 
 generates a `SHA-256` hash that represents the code. The original code and its hash are sent to a handler 
 that makes VirusTotal API requests. Once a result is received from VT, there are two possible execution paths: 
 - The code is considered malicious. No code is saved or executed, and an error is returned to the user.
-- The code is considered safe. It then saved to disk and the alias is inserted into the alias database.
+- The code is considered safe.
 
-If the latter execution path was taken, then we now have a custom command ready to execute. Now let's run it.
+If the latter execution path was taken, the bot minimizes the code to save space and improve performance. It 
+saves the command to disk. Alongside the code itself, some metadata is stored. This metadata consists of the 
+command alias, whether or not the command is wizard only, and some basic information like the date added, 
+author, and file size in bytes. The additional basic information is only retained for 
+[getting command information](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#getting-command-information).
+
+After this point, we now have a custom command that is ready to execute. Now let's run it.
 
 Technically, our command is not registered and is unknown to TitanBot. So our first step is to wait and listen 
 to the "Command Not Found" event. In this event, TitanBot checks for a file existing by the command name used. 
