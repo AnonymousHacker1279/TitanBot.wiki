@@ -8,6 +8,7 @@ For adding simple features, custom commands can be added from within your Discor
 - [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)
 - [Performance](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#performance)
 - [The Custom Command Execution Process](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#the-custom-command-execution-process)
+- [TBOsmiumLib Documentation](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#tbosmiumlib-documentation)
 
 ### Introduction
 TitanBot allows users to add their own commands to expand the features available. Custom commands 
@@ -25,7 +26,7 @@ own library).*
 Setting embed features like the title, description, image, etc., can be done by utilizing the 
 `TBOsmiumLib` library. Osmium automatically injects this module into the top of all scripts, 
 allowing it to always be accessed without manually importing it. Documentation for `TBOsmiumLib` 
-can be found here (TODO: Docs page hyperlink, once it's up).
+can be found [here](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#tbosmiumlib-documentation).
 
 Custom commands also support aliases and can accept arguments, like standard commands.
 
@@ -274,3 +275,203 @@ injected into the beginning of your code.*
 
 If it executes successfully, the result is returned to the interconnect. From there, an embed is generated using the result 
 dictionary. The generated embed is finally returned to TitanBot, where it is sent.
+
+# TBOsmiumLib Documentation
+
+TBOsmiumLib is the utility Osmium uses for interfacing with TitanBot. All embed features must be set through this library. 
+TBOL also provides helper functions for simplifying some tasks.
+
+**The documentation is currently targeted at version v1.1.0.**
+
+### Embed Functions
+
+#### set_embed_title
+*Arguments: `title: str`*  
+*Return Type: `str`*  
+**Description:** Set the embed title to the value given in the `title` argument. The return is the title.
+
+#### get_embed_title
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the currently set embed title.
+
+#### set_embed_description
+*Arguments: `description: str`*  
+*Return Type: `str`*  
+**Description:** Set the embed description to the value given in the `description` argument. The return is the description.
+
+#### get_embed_description
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the currently set embed description.
+
+#### set_embed_image
+*Arguments: `image_url: str`*  
+*Return Type: `str`*  
+**Description:** Set the embed image to the URL given in the `image_url` argument. When entering an image URL, Discord may 
+try to render the image in chat. If you are surrounding the URL with chevrons (`<>`), they will be stripped because this 
+function internally calls 
+[`strip_chevrons_from_url(image_url)`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#strip_chevrons_from_url). 
+The return is the stripped image URL.
+
+#### get_embed_image
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the currently set embed image URL.
+
+#### set_embed_footer
+*Arguments: `footer: str`*  
+*Return Type: `str`*  
+**Description:** Set the embed footer to the value given in the `footer` argument. The return is the footer.
+
+#### get_embed_footer
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the currently set embed footer.
+
+#### set_embed_color
+*Arguments: `decimal_code`*  
+*Return Type: `int`*  
+**Description:** Set the embed color to the value given in the `decimal_code` argument. The return is the decimal 
+code. The input must be in decimal form (Discord embeds are generated with decimal). If your input is hexadecimal 
+or RGB, you should convert it to decimal using 
+[`hex_to_decimal(hex_code)`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#hex_to_decimal) 
+or 
+[`rgb_to_decimal(r, g, b)`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#rgb_to_decimal).
+
+#### get_embed_color
+*Arguments: None*  
+*Return Type: `int`*  
+**Description:** Get the currently set embed color (in decimal format).
+
+#### set_embed_thumbnail
+*Arguments: `image_url: str`*  
+*Return Type: `str`*  
+**Description:** Set the embed thumbnail to the URL given in the `image_url` argument. When entering an image URL, Discord 
+may try to render the image in chat. If you are surrounding the URL with chevrons (`<>`), they will be stripped because this 
+function internally calls 
+[`strip_chevrons_from_url(image_url)`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#strip_chevrons_from_url). 
+The return is the stripped image URL.
+
+#### get_embed_thumbnail
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the currently set embed thumbnail URL.
+
+#### set_embed_author
+*Arguments: `author_name: str, author_url: str = "", image_url: str = ""`*  
+*Return Type: `dict[str, str, str]`*  
+**Description:** Set the embed author to the information given in the arguments. Only `author_name` is required. `author_url` 
+turns the author entry in the embed to a hyperlink. `image_url` sets the image next to the author name. When entering URLs, 
+Discord may try to render an embed in chat. If you are surrounding the URL with chevrons (`<>`), they will be stripped because 
+this function internally calls 
+[`strip_chevrons_from_url(url)`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#strip_chevrons_from_url). 
+The return is a `dict` containing the author name, stripped author URL, and stripped image URL.
+
+#### get_embed_author
+*Arguments: None*  
+*Return Type: `dict[str, str, str]`*  
+**Description:** Get the currently set embed author. The returned `dict` contains the author name, URL, and image URL. The URLs
+may not be set -- represented by an empty string, `""`. Therefore, you should check for empty strings when working with the return.
+
+#### add_embed_field
+*Arguments: `name: str, value: str, inline: bool = True`*  
+*Return Type: `tuple[str, str, bool]`*  
+**Description:** Add a new field to the embed with a name of `name` and a value of `value`. Specifying `inline` is optional; it will 
+default to `True` if left unset. The return is a `tuple` containing the name, value, and inline boolean.
+
+#### remove_embed_field
+*Arguments: `name: str`*  
+*Return Type: None*  
+**Description:** Remove a field from the embed with a name of `name`.
+
+#### get_embed_field_count
+*Arguments: None*  
+*Return Type: `int`*  
+**Description:** Get the number of embed fields present.
+
+#### get_arguments
+*Arguments: None*  
+*Return Type: `list`*  
+**Description:** Get a list of all arguments passed to the command. You should access specific arguments by index. For example:
+```javascript
+var arguments = TBOsmiumLib.get_arguments()
+argument0 = arguments[0]
+argument1 = arguments[1]
+...
+```
+
+### Helper Functions
+
+#### get_version
+*Arguments: None*  
+*Return Type: `str`*  
+**Description:** Get the version of TBOsmiumLib. An example response might look like `v1.0.0`.
+
+#### strip_chevrons_from_url
+*Arguments: `url: str`*  
+*Return Type: `str`*  
+**Description:** Strip chevrons from a `url`. `<` are stripped from the left side of the string using `lstrip('<')` and `>` are 
+stripped from the right side of the string using `rstrip('>')`. This is particularly useful when accepting URLs from users as 
+they may surround it with chevrons to prevent Discord from generating an embed with the content. The return is the stripped URL.
+
+#### hex_to_decimal
+*Arguments: `hex_code: str`*  
+*Return Type: `int`*  
+**Description:** Convert a hexadecimal code to a decimal. If a `#` is present on the left side of the string, it will be stripped.
+
+#### rgb_to_decimal
+*Arguments: `r: int, g: int: b: int`*  
+*Return Type: `int`*  
+**Description:** Convert an RGB color to a decimal. The RGB range is `(255, 255, 255)`. 
+
+### Internal Functions and Variables
+
+Internal functions ***should not*** be called from within scripts. Osmium injects functions into the beginning of scripts to 
+clear data from previous calls. All internal functions are surrounded with double underscores and all internal variables are 
+uppercase. If you decide to call these anyways, I hope you know what you're doing!
+
+Documentation for these exist primarily for reference purposes.
+
+#### \_\_purge_embed_dict\_\_
+*Arguments: None*  
+*Return Type: None*  
+**Description:** Purge and reset the [embed dictionary](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#embed_features).
+
+#### \_\_purge_arguments_list\_\_
+*Arguments: None*  
+*Return Type: None*  
+**Description:** Purge and reset the [argument list](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#passed_arguments).
+
+#### EMBED_FEATURES
+*Variable: `dict`*  
+**Description:** Contains information for an embed to be generated. It is always returned at the end of a script as Osmium injects a 
+return function. It is modified when running any 
+[embed functions](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#embed-functions), **You should definitely not 
+be touching this.** Use the appropriate embed function instead! Damaging the structure of this variable can cause strange and 
+unexpected crashes as the interconnect tries to read it!
+
+The format of the dictionary is as follows:
+```text
+"title": "",
+"description": "",
+"image_url": "",
+"footer": "",
+"color": 0,
+"thumbnail_url": "",
+"author": {
+	"name": "",
+	"url": "",
+	"image_url": ""
+},
+"fields": {
+	"count": 0,
+	"entries": {}
+}
+```
+
+#### PASSED_ARGUMENTS
+*Variable: `list`*  
+**Description:** Contains arguments that were passed to the command. The arguments are provided in the order they are received -- 
+a command of `$command "arg1" "arg2" "arg3"` will have an arguments list of `["arg1", "arg2", "arg3"]`. You should access 
+arguments with [`get_arguments()`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#get_arguments).
