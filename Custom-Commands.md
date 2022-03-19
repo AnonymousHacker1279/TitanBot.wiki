@@ -330,7 +330,7 @@ The return is the stripped image URL.
 **Description:** Get the currently set embed footer.
 
 #### set_embed_color
-*Arguments: `decimal_code`*  
+*Arguments: `decimal_code: int`*  
 *Return Type: `int`*  
 **Description:** Set the embed color to the value given in the `decimal_code` argument. The return is the decimal 
 code. The input must be in decimal form (Discord embeds are generated with decimal). If your input is hexadecimal 
