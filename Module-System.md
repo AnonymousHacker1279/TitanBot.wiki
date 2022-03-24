@@ -76,3 +76,34 @@ such as being pinged in responses.
 whatsoever.*** `togglePings` is an artifact from Legacy TitanBot, where embeds were not used for responses. 
 Specifically, when searching for quotes, TitanBot would ping the author when returning a result. This is 
 no longer necessary as embeds do not ping users. It may be removed at any time in the future.
+
+### Fun
+*Force Enabled: False*  
+*ID: fun*  
+*Commands: ['stab', 'spotify']*  
+**Description:** The 'Fun' system simply allows users to mess with each other.
+
+### Utility
+*Force Enabled: False*  
+*ID: utility*  
+*Commands: ['about', 'age', 'flipCoin', 'rollDie', 'status', 'totalUsers', 'ping']*  
+**Description:** The utility system provides useful tools and functionalities.
+
+### Genius
+*Force Enabled: False*  
+*ID: genius*  
+*Commands: ['searchSongs', 'getLyricsByURL', 'getLyricsByID']*  
+**Description:** The Genius system allows you to interact with the Genius music API.
+
+### Custom Commands
+*Force Enabled: False*  
+*ID: customCommands*  
+*Commands: ['addCommand', 'removeCommand', 'commandInfo']*  
+**Description:** The Custom Commands system allows you to expand the power of TitanBot by implementing 
+your own features on-the-fly without modifying bot code.
+
+### Moderator
+*Force Enabled: True*  
+*ID: moderator*  
+*Commands: ['revokeCommandAccess', 'viewRevokedCommands', 'revokeModuleAccess', 'viewRevokedModules']*  
+**Description:** The moderator system provides management commands to users with adequate permissions.
