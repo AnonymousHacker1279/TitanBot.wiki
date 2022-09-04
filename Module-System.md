@@ -12,7 +12,7 @@ TitanBot currently has seven modules. Those are:
 - Custom Commands
 - Moderator
 
-Any user with "Wizard" level access may modify the module configuration. 
+Any user with administrator level access may modify the module configuration. 
 
 ## Modifying the Module Configuration
 There are only two module-related commands, `module_info` and `toggle_module_state`. These allow getting 
