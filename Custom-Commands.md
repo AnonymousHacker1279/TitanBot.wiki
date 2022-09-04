@@ -40,7 +40,7 @@ A description of the fields:
 - Command Alias: a shorter version of the name
 - Command Description: a field returned to the user when searching for command information to describe
 what the command does
-- Wizard-Only: specifies commands that can only be executed by users with moderator access to the bot. 
+- Admin-Only: specifies commands that can only be executed by users with moderator access to the bot. 
 It should be specified as a boolean: `True` or `False`.
 - Code: your code should be entered here
 
@@ -67,10 +67,10 @@ and the code size in bytes.
 
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
-execution of custom commands will be entirely safe. Managing custom commands requires "Wizard" access,
-so only moderators have the ability to create them (anyone can execute if `wizards-only` is set to true, 
+execution of custom commands will be entirely safe. Managing custom commands requires administrator access,
+so only moderators have the ability to create them (anyone can execute if `admin-only` is set to true, 
 unless they are explicitly banned via the "revoke command access" or "revoke module access" command). 
-If you do not trust your "Wizards" to not attempt in uploading malware, disable the module.
+If you do not trust your administrators to not attempt in uploading malware, disable the module.
 
 It is also important to understand that **none of the libraries in the custom command pipeline provide 
 a sandbox**. The output of `js2py` is executed natively. 
@@ -200,7 +200,7 @@ that makes VirusTotal API requests. Once a result is received from VT, there are
 
 If the latter execution path was taken, the bot minimizes the code to save space and improve performance. It 
 saves the command to disk. Alongside the code itself, some metadata is stored. This metadata consists of the 
-command alias, whether or not the command is wizard only, and some basic information like the date added, 
+command alias, whether or not the command is admin only, and some basic information like the date added, 
 author, and file size in bytes. The additional basic information is only retained for 
 [getting command information](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#getting-command-information).
 
