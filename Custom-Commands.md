@@ -32,52 +32,45 @@ Custom commands also support aliases and can accept arguments, like standard com
 
 ### Managing Custom Commands
 #### Adding Commands
-Adding a custom command is simple. Run the `$addCommand` (`$ac`) command inside your server. It 
-requires three arguments. Make sure you surround these in quotes!
+Adding a custom command is simple. Run `add_command` inside your server. A modal box will appear, 
+allowing you to enter the necessary data.
 
-The syntax is as follows: `$addCommand "command_name" "command_alias" "wizard_only" "javascript_code" 
-"description"`.
-
-Wizard-only specifies commands that can only be executed by users with moderator access to the bot. 
+A description of the fields:
+- Command Name: the name of the command
+- Command Alias: a shorter version of the name
+- Command Description: a field returned to the user when searching for command information to describe
+what the command does
+- Wizard-Only: specifies commands that can only be executed by users with moderator access to the bot. 
 It should be specified as a boolean: `True` or `False`.
-
-The description parameter is self-explanatory. When bringing up command information, this is returned 
-to the user.
-
-It is important to properly escape any quotes used inside the `javascript_code` parameter. Otherwise, 
-Discord may see it as the end of that argument and improperly handle the command (resulting in an 
-argument error). Alternatively, you can upload a file with your message containing the code and omit 
-the `javascript_code` parameter. This is especially useful when approaching the message character limit. 
+- Code: your code should be entered here
 
 Once a command is added (and security checks pass, see 
 [Security](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#security)), it can 
-be executed by running `$command_name` or `$command_alias`.
+be executed by running `custom_command <command_name or command_alias>`.
 
 #### Removing Commands
 *Note: This does NOT apply to standard commands which are included in TitanBot. Standard commands 
-cannot be removed, but can be disabled via modules.*
+cannot be removed but can be disabled via modules.*
 
-Removing commands is as simple as adding them. Simply run `$removeCommand` (`$rc`). It only requires 
+Removing commands is as simple as adding them. Simply run `remove_command`. It only requires 
 one argument -- the name of the command to be removed. **Do not pass the alias of the command, pass 
 the full name.**
-
-For example, to remove a command of `$testCommand`, you would run `$removeCommand "testCommand"`.
 
 #### Getting Command Information
 When commands are added, there are some bits of metadata stored alongside the code. Along with the 
 description, the date, author, and code size are gathered. To see this information, simply run 
-`$commandInfo` (`$ci`). The only argument required is the command name. **Do not pass the alias of 
+`command_info`. The only argument required is the command name. **Do not pass the alias of 
 the command, pass the full name.**
 
-An embed will be generated containing the command name, description, alias, date added, a mention of 
-the author, and the code size in bytes.
+An embed will be generated containing the command name, description, alias, date added, the author, 
+and the code size in bytes.
 
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
 execution of custom commands will be entirely safe. Managing custom commands requires "Wizard" access,
-so only moderators have the ability to create them (anyone can execute, unless they are explicitly banned 
-via the "revoke command access" or "revoke module access" command). If you do not trust your "Wizards" to 
-not attempt in uploading malware, disable the module.
+so only moderators have the ability to create them (anyone can execute if `wizards-only` is set to true, 
+unless they are explicitly banned via the "revoke command access" or "revoke module access" command). 
+If you do not trust your "Wizards" to not attempt in uploading malware, disable the module.
 
 It is also important to understand that **none of the libraries in the custom command pipeline provide 
 a sandbox**. The output of `js2py` is executed natively. 
@@ -119,7 +112,7 @@ time of around 10-15 seconds. Larger commands may require more time.
 
 Generally, you should set a small time when possible. A lower time limits the potential of code running that 
 is designed to hang the process. For example, the following code would not likely be determined to be malicious. 
-But, it is designed to run for a significant period of time with no output. 
+But it is designed to run for a significant period of time with no output. 
 ```javascript
 var number;
 for (var i = 0; i < 50000000; i++) {
@@ -146,7 +139,7 @@ The scan occurs at the creation of a new command. Once a user submits a new comm
 by generating a `SHA-256` hash to represent the code. To save time, TitanBot asks VirusTotal if a file
 with that hash already exists. If it does, and it is deemed safe, then the code is saved and stored. 
 **This whole process usually takes less than five seconds.** A message will be sent initially to inform 
-that a scan is taking place, but will be quickly updated to display the success message.
+that a scan is taking place but will be quickly updated to display the success message.
 
 If an existing file is not found in VT's database, a new scan will be initiated and TitanBot will upload
 the file contents to be scanned. **This can take a significant amount of time, in the realm of 3-5 minutes 
@@ -192,14 +185,14 @@ halts until a response is received. So, the less of these you have, the faster i
 calling getter functions. Get the value once and put it in a variable.
 - Avoid lots of math. Math takes time to execute, and where possible you should simplify expressions.
 
-There's definitely a lot more to this. Code optimization is a wide topic and I couldn't explain it all here.
+There's definitely a lot more to this. Code optimization is a wide topic, and I couldn't explain it all here.
 
 ### The Custom Command Execution Process
 The process for executing custom commands is quite a long one. So, let's start at the very beginning.
 
 First, we need to add a command.
 
-A user requests to add a command via `$addCommand`. Before any files are opened or code is executed, TitanBot 
+A user requests to add a command via `add_command`. Before any files are opened or code is executed, TitanBot 
 generates a `SHA-256` hash that represents the code. The original code and its hash are sent to a handler 
 that makes VirusTotal API requests. Once a result is received from VT, there are two possible execution paths: 
 - The code is considered malicious. No code is saved or executed, and an error is returned to the user.
@@ -213,13 +206,13 @@ author, and file size in bytes. The additional basic information is only retaine
 
 After this point, we now have a custom command that is ready to execute. Now let's run it.
 
-Technically, our command is not registered and is unknown to TitanBot. So our first step is to wait and listen 
-to the "Command Not Found" event. In this event, TitanBot checks for a file existing by the command name used. 
-If it doesn't exist, it checks the metadata file for aliases. Now we have two execution paths again:
+In old versions of TitanBot, our command would not be registered and is thus unknown to TitanBot. So, the first step 
+was to wait and listen to the "Command Not Found" event. Starting with v2.2.0, there is an explicit command to 
+execute a custom command. Running `custom_command <command_name or command_alias>` will lead to this execution path:
 - A command file was found by name or alias.
 - No commands were found.
 
-If no commands were found, TitanBot returns the regular "Command Not Found" error to the user. If a command was 
+If no commands were found, TitanBot returns a "Command Not Found" error to the user. If a command was 
 found, user permissions are checked to see if the user is allowed to execute the command. This opens another two 
 execution paths: 
 - Insufficient permissions exist for the user.
@@ -473,5 +466,5 @@ The format of the dictionary is as follows:
 #### PASSED_ARGUMENTS
 *Variable: `list`*  
 **Description:** Contains arguments that were passed to the command. The arguments are provided in the order they are received -- 
-a command of `$command "arg1" "arg2" "arg3"` will have an arguments list of `["arg1", "arg2", "arg3"]`. You should access 
+a command of `custom_command <name> "arg1" "arg2" "arg3"` will have an arguments list of `["arg1", "arg2", "arg3"]`. You should access 
 arguments with [`get_arguments()`](https://github.com/AnonymousHacker1279/TitanBot/wiki/Custom-Commands#get_arguments).
