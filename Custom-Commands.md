@@ -68,7 +68,7 @@ and the code size in bytes.
 ### Security
 Multiple layers of security are provided with custom commands. HOWEVER, I cannot guarantee that the
 execution of custom commands will be entirely safe. Managing custom commands requires administrator access,
-so only moderators have the ability to create them (anyone can execute if `admin-only` is set to true, 
+so only moderators have the ability to create them (anyone can execute if `admin-only` is set to false, 
 unless they are explicitly banned via the "revoke command access" or "revoke module access" command). 
 If you do not trust your administrators to not attempt in uploading malware, disable the module.
 
@@ -81,14 +81,16 @@ preventing the execution of unsafe code.
 #### Import Banning
 `js2py` allows the importing of Python modules into JavaScript. Osmium will scan for any usages of 
 `pyimport <module>`. If a module is found that is not in the whitelist, an exception is thrown, and 
-an error is returned. The whitelist can be configured by adding a new entry to 
-`Framework/Osmium/data/lists/import_whitelist.txt`. By default, the following packages are whitelisted:
+an error is returned. The whitelist can be configured by adding a new entry to the Import Whitelist
+via the Management Portal. By default, the following packages are whitelisted:
 - `requests`
 - `json`
 - `datetime`
 - `string`
 
 *Of course, you can remove any defaults if you wish.*
+
+*For users on v2.3.0 or older: [Legacy import banning setup](https://github.com/AnonymousHacker1279/TitanBot/wiki/Old-Versions#osmium-import-whitelist)
 
 Attempting to execute code with a non-whitelisted import will return an error similar to the following:
 ```text
@@ -108,7 +110,7 @@ error is returned to the user stating the execution took too long.
 
 The timeout period can be configured via the `CUSTOM_COMMANDS_MAX_EXECUTION_TIME` key in your `.env` file. 
 The timeout is measured in seconds. If you want to enforce small and quick commands, set a maximum execution 
-time of around 10-15 seconds. Larger commands may require more time.
+time of around 5-7 seconds. Larger commands may require more time.
 
 Generally, you should set a small time when possible. A lower time limits the potential of code running that 
 is designed to hang the process. For example, the following code would not likely be determined to be malicious. 
@@ -120,7 +122,7 @@ for (var i = 0; i < 50000000; i++) {
 }
 ```
 
-With a sane timeout value set to around 15 seconds, Osmium would terminate the process and return an error. 
+With a sane timeout value set to around 5 seconds, Osmium would terminate the process and return an error. 
 Such an error would appear like so:
 ```text
 Failed to Execute Custom Command
@@ -172,10 +174,11 @@ Therefore, you should take caution when editing the command data manually, espec
 modifying the code.
 
 ### Performance
-Custom commands are significantly slower than standard commands. The process is quite complex for executing 
-them. TitanBot only has one built-in method for improving performance: code minimization. This reduces the 
-size and makes it faster to parse. There are other ways to improve the performance of your commands though. 
-Generally, this is what you should be doing for any code you run.
+Custom commands are significantly slower than standard commands in versions prior to v2.4.0. Since then,
+command performance has been massively improved, though it is still often a bit slower than standard commands.
+The process is quite complex for executing them. TitanBot only has one built-in method for improving performance:
+code minimization. This reduces the size and makes it faster to parse. There are other ways to improve the 
+performance of your commands though. Generally, this is what you should be doing for any code you run.
 - Keep it short and simple. Obviously, the more code you have to run, the longer it takes to execute. So, if 
 possible, you shouldn't write long commands.
 - Avoid lots of comparisons and minimize loops. `if`'s and `else`'s take time, and loops extend execution time.
